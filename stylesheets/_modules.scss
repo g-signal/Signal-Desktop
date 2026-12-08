@@ -1070,30 +1070,18 @@ $message-padding-horizontal: 12px;
 }
 
 .module-message__author {
-  @include mixins.font-body-2-bold;
+  @include mixins.font-body-small-bold;
 
-  display: flex;
-  align-items: center;
-  height: 18px;
-  min-width: 0;
-  overflow-x: hidden;
-  overflow-y: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
   user-select: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 3px;
 }
 
 .module-message__author_with_sticker {
-  @include mixins.font-body-2-bold;
+  @include mixins.font-body-small-bold;
 
-  display: flex;
-  align-items: center;
-  height: 18px;
-  min-width: 0;
-  overflow-x: hidden;
-  overflow-y: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  min-height: 18px;
 
   // Stickers are pretty narrow, so we allow this one element of a sticker
   //   message to go wider than normal.
@@ -1107,6 +1095,10 @@ $message-padding-horizontal: 12px;
   @include mixins.dark-theme {
     color: variables.$color-gray-05;
   }
+}
+
+.module-message__author--with-quote {
+  margin-bottom: 3px;
 }
 
 .module-message__text {
@@ -1209,23 +1201,19 @@ $message-padding-horizontal: 12px;
   font-style: normal;
   user-select: none;
   white-space: nowrap;
-
   color: light-dark(variables.$color-gray-60, variables.$color-gray-25);
 
   &--outgoing {
     color: variables.$color-white-alpha-80;
   }
 
-  &--with-image-no-caption {
-    color: light-dark(variables.$color-white, variables.$color-white-alpha-80);
-  }
-
-  &--outline-only-bubble {
+  &--outline-only-bubble,
+  &--sticker {
     color: light-dark(variables.$color-gray-60, variables.$color-gray-25);
   }
 
-  &--sticker {
-    color: variables.$color-gray-60;
+  &--with-image-no-caption {
+    color: light-dark(variables.$color-white, variables.$color-white-alpha-80);
   }
 
   &--inline {
@@ -2175,10 +2163,6 @@ $timer-icons:
 // Module: Group Notification
 
 .module-group-notification__contact {
-  font-weight: bold;
-}
-
-.module-safety-number__bold-name {
   font-weight: bold;
 }
 
@@ -6205,14 +6189,6 @@ button.module-calling-participants-list__contact {
   }
 }
 
-.module-background-color {
-  &__default {
-    background-color: variables.$color-black-alpha-40;
-  }
-
-  @include mixins.avatar-colors();
-}
-
 .module-tooltip {
   --tooltip-text-color: #{variables.$color-gray-75};
   --tooltip-background-color: #{variables.$color-gray-02};
@@ -6350,6 +6326,10 @@ button.module-calling-participants-list__contact {
   &--deleted-for-everyone {
     font-style: italic;
   }
+}
+
+.module-message__container--sticker-like {
+  overflow: initial;
 }
 
 .module-message__context {

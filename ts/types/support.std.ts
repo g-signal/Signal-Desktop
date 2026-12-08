@@ -11,3 +11,5 @@ export const SAFETY_NUMBER_URL =
   'https://ba-chat.com/';
 export const SYNCING_MESSAGES_SECURITY_URL =
   'https://ba-chat.com/';
+export const KEY_TRANSPARENCY_URL =
+    'https://ba-chat.com/';
