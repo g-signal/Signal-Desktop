@@ -10,7 +10,6 @@ import { URL as NodeURL } from 'url';
 import { z } from 'zod';
 import { strictAssert } from './assert.std.js';
 import { createLogger } from '../logging/log.std.js';
-import * as Errors from '../types/errors.std.js';
 import { parsePartial, parseUnknown, safeParseUnknown } from './schemas.std.js';
 
 const log = createLogger('signalRoutes');
@@ -36,10 +35,10 @@ const SignalRouteProtocols = ['https:', 'baxs:', 'baxscaptcha:'] as const;
  * This doesn't include app-only routes like `linkdevice` or `verify`.
  */
 const SignalRouteHostnames = [
-  'signal.me',
-  'signal.group',
-  'signal.link',
-  'signal.art',
+  'me.baxs.com',
+  'group.baxs.com',
+  'link.baxs.com',
+  'sticker.baxs.com',
   'signaldonations.org',
 ] as const;
 
@@ -63,7 +62,7 @@ type AllHostnamePatterns =
   | '';
 
 /**
- * Valid actions for sgnl://paypal
+ * Valid actions for baxs://paypal
  */
 enum PaypalAction {
   Approve = 'approve',
@@ -174,11 +173,8 @@ function _route<Key extends string, Args extends object>(
           let rawArgs;
           try {
             rawArgs = config.parse(result, url);
-          } catch (error) {
-            log.error(
-              `Failed to parse route ${key} from URL ${url.toString()}`,
-              Errors.toLogFormat(error)
-            );
+          } catch {
+            log.error(`Failed to read parameters for route ${key}`);
             return null;
           }
           const parseResult = safeParseUnknown(
@@ -192,10 +188,7 @@ function _route<Key extends string, Args extends object>(
               args,
             };
           }
-          log.error(
-            `Failed to parse route ${key} from URL ${url.toString()}`,
-            parseResult.error.format()
-          );
+          log.error(`Invalid parameters for route ${key}`);
           return null;
         }
       }
@@ -601,22 +594,23 @@ export const donationValidationCompleteRoute = _route(
   }
 );
 
+function paypalCallbackPattern(action: PaypalAction): URLMatcher {
+  const match = _pattern('baxs:', 'paypal', '{/}?', { search: ':params' });
+  return url => (url.searchParams.get('action') === action ? match(url) : null);
+}
+
 /**
  * Resume donation workflow after completing PayPal web flow.
  * @example
  * ```ts
- * donationPaypalApprovedRoute.toWebURL({
+ * donationPaypalApprovedRoute.toWebUrl({
  *   returnToken: "123",
  * })
- * // URL { "sgnl://donation-paypal-approved?returnToken=123" }
+ * // URL { "https://signaldonations.org/desktop/paypal?action=approve&returnToken=123" }
  * ```
  */
 export const donationPaypalApprovedRoute = _route('donationPaypalApproved', {
-  patterns: [
-    _pattern('sgnl:', 'paypal', '{/}?', {
-      search: `action=${PaypalAction.Approve}:params*`,
-    }),
-  ],
+  patterns: [paypalCallbackPattern(PaypalAction.Approve)],
   schema: z.object({
     payerId: paramSchema.nullable().optional(),
     paymentToken: paramSchema.nullable().optional(),
@@ -647,18 +641,14 @@ export const donationPaypalApprovedRoute = _route('donationPaypalApproved', {
  * Resume and cancel donation workflow after canceling PayPal web flow
  * @example
  * ```ts
- * donationPaypalCanceledRoute.toAppUrl({
+ * donationPaypalCanceledRoute.toWebUrl({
  *   returnToken: "123",
  * })
- * // URL { "sgnl://paypal?action=cancel&returnToken=123" }
+ * // URL { "https://signaldonations.org/desktop/paypal?action=cancel&returnToken=123" }
  * ```
  */
 export const donationPaypalCanceledRoute = _route('donationPaypalCanceled', {
-  patterns: [
-    _pattern('sgnl:', 'paypal', '{/}?', {
-      search: `action=${PaypalAction.Cancel}:params*`,
-    }),
-  ],
+  patterns: [paypalCallbackPattern(PaypalAction.Cancel)],
   schema: z.object({
     returnToken: paramSchema,
   }),

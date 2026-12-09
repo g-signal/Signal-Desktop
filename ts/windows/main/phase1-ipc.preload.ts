@@ -371,6 +371,7 @@ ipc.on('remove-dark-overlay', () => {
 });
 
 ipc.on('show-sticker-pack', (_event, info) => {
+  log.info('[DeepLink] Received sticker pack preview request');
   window.Events.showStickerPack?.(info.packId, info.packKey);
 });
 

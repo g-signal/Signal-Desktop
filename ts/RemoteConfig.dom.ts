@@ -101,6 +101,10 @@ const KnownDesktopLibsignalNetKeys = [
   'desktop.libsignalNet.disableNagleAlgorithm',
   'desktop.libsignalNet.grpc.AccountsAnonymousLookupUsernameHash.beta',
   'desktop.libsignalNet.grpc.AccountsAnonymousLookupUsernameHash',
+  'desktop.libsignalNet.grpc.AccountsAnonymousLookupUsernameLink.beta',
+  'desktop.libsignalNet.grpc.AccountsAnonymousLookupUsernameLink',
+  'desktop.libsignalNet.grpc.AccountsAnonymousCheckAccountExistence.beta',
+  'desktop.libsignalNet.grpc.AccountsAnonymousCheckAccountExistence',
   'desktop.libsignalNet.useH2ForUnauthChat.beta',
   'desktop.libsignalNet.useH2ForUnauthChat',
 ] as const;

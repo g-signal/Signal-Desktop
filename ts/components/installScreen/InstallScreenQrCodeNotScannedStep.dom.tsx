@@ -49,9 +49,6 @@ const getQrCodeClassName = getClassNamesFor(
   'module-InstallScreenQrCodeNotScannedStep__qr-code'
 );
 
-const SUPPORT_PAGE =
-  'https://ba-chat.com/';
-
 export function InstallScreenQrCodeNotScannedStep({
   currentVersion,
   hasExpired,

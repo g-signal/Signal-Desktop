@@ -9,7 +9,7 @@ import { openLinkInWebBrowser } from '../../util/openLinkInWebBrowser.dom.js';
 import { Button, ButtonVariant } from '../Button.dom.js';
 import { TitlebarDragArea } from '../TitlebarDragArea.dom.js';
 import { InstallScreenSignalLogo } from './InstallScreenSignalLogo.dom.js';
-import { LINK_SIGNAL_DESKTOP } from '../../types/support.std.js';
+import { PRODUCTION_DOWNLOAD_URL } from '../../types/support.std.js';
 import { InstallScreenError } from '../../types/InstallScreen.std.js';
 
 export type Props = Readonly<{
@@ -38,7 +38,7 @@ export function InstallScreenErrorStep({
       errorMessage = i18n('icu:installTooOld');
       buttonText = i18n('icu:upgrade');
       onClickButton = () => {
-        openLinkInWebBrowser('https://ba-chat.com/download/');
+        openLinkInWebBrowser(PRODUCTION_DOWNLOAD_URL);
       };
       shouldShowQuitButton = true;
       break;

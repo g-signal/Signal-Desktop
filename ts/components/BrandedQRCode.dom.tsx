@@ -16,7 +16,6 @@ const AUTODETECT_TYPE_NUMBER = 0;
 const ERROR_CORRECTION_LEVEL = 'H';
 const CENTER_CUTAWAY_PERCENTAGE = 30 / 184;
 const CENTER_LOGO_PERCENTAGE = 38 / 184;
-const LOGO_IMAGE_SIZE = 48;
 
 type ComputeResultType = Readonly<{
   path: string;

@@ -111,6 +111,7 @@ export class Provisioner {
   #sockets: Array<ProvisioningConnection> = [];
   #abortController: AbortController | undefined;
   #attemptCount = 0;
+  #rotations = 0;
   #isRunning = false;
 
   constructor({ server }: ProvisionerOptionsType) {
@@ -122,6 +123,7 @@ export class Provisioner {
 
     this.#subscribers.add(subscriber);
     if (this.#subscribers.size === 1) {
+      this.#rotations = 0;
       this.#start();
     }
 
@@ -202,6 +204,7 @@ export class Provisioner {
 
     if (this.#abortController) {
       strictAssert(this.#isRunning, 'Must be running to have controller');
+      this.#sockets = [];
       this.#abortController.abort();
     }
     this.#abortController = new AbortController();
@@ -224,11 +227,10 @@ export class Provisioner {
   }
 
   async #loop(signal: AbortSignal): Promise<void> {
-    let rotations = 0;
     while (this.#subscribers.size > 0) {
-      const logId = `Provisioner.loop(${rotations})`;
+      const logId = `Provisioner.loop(${this.#rotations})`;
 
-      if (rotations >= MAX_ROTATIONS) {
+      if (this.#rotations >= MAX_ROTATIONS) {
         log.info(`${logId}: exceeded max rotation count`);
 
         this.#notify({
@@ -246,11 +248,13 @@ export class Provisioner {
 
         // eslint-disable-next-line no-await-in-loop
         await this.#connect(signal, sleepMs);
+        if (signal.aborted) {
+          return;
+        }
 
         // Successful connect, sleep until rotation time
         delay = ROTATION_INTERVAL;
         this.reset();
-        rotations += 1;
 
         log.info(`${logId}: connected, refreshing in ${delay}ms`);
       } catch (error) {
@@ -367,16 +371,16 @@ export class Provisioner {
       timeout
     );
 
-    if (signal.aborted) {
-      throw new Error('aborted');
-    }
-
-    // Setup listeners on the socket
-
     const onAbort = () => {
       drop(connection.disconnect());
       uuidPromise.reject(new Error('aborted'));
     };
+
+    if (signal.aborted) {
+      // The connection opened after this provisioning loop was cancelled.
+      drop(connection.disconnect());
+      return;
+    }
     signal.addEventListener('abort', onAbort);
 
     // But only register it once we get the uuid from server back.
@@ -386,6 +390,9 @@ export class Provisioner {
       Math.max(0, timeoutAt - Date.now()),
       TIMEOUT_ERROR
     );
+    if (signal.aborted) {
+      return;
+    }
 
     const url = linkDeviceRoute
       .toAppUrl({
@@ -395,14 +402,15 @@ export class Provisioner {
       })
       .toString();
 
-    this.#notify({ kind: EventKind.URL, url });
-
     this.#sockets.push(connection);
+    this.#rotations += 1;
 
     while (this.#sockets.length > MAX_OPEN_SOCKETS) {
       log.info('closing extra socket');
       drop(this.#sockets.shift()?.disconnect());
     }
+
+    this.#notify({ kind: EventKind.URL, url });
   }
 
   #handleClose(

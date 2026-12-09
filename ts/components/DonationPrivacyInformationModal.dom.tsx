@@ -18,9 +18,7 @@ export function DonationPrivacyInformationModal({
   onClose,
 }: DonationPrivacyInformationModalProps): React.JSX.Element {
   const handleDonationFAQsClick = () => {
-    openLinkInWebBrowser(
-      'https://support.signal.org/hc/articles/360031949872-Donor-FAQs'
-    );
+    openLinkInWebBrowser('https://ba-chat.com/');
   };
 
   return (

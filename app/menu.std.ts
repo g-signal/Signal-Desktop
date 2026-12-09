@@ -23,24 +23,14 @@ export const createTemplate = (
   }
 
   const {
-    isProduction,
-    devTools,
     includeSetup,
-    openContactUs,
-    openForums,
-    openJoinTheBeta,
-    openReleaseNotes,
-    openSupportPage,
     platform,
     setupAsNewDevice,
     setupAsStandalone,
     stageLocalBackupForImport,
-    forceUpdate,
     showAbout,
-    showDebugLog,
     showKeyboardShortcuts,
     showSettings,
-    openArtCreator,
     zoomIn,
     zoomOut,
     zoomReset,
@@ -50,10 +40,6 @@ export const createTemplate = (
     {
       label: i18n('icu:mainMenuFile'),
       submenu: [
-        // {
-        //   label: i18n('icu:mainMenuCreateStickers'),
-        //   click: openArtCreator,
-        // },
         {
           label: i18n('icu:mainMenuSettings'),
           accelerator: 'CommandOrControl+,',
@@ -133,35 +119,6 @@ export const createTemplate = (
           role: 'togglefullscreen',
           label: i18n('icu:viewMenuToggleFullScreen'),
         },
-        // Hidden: Debug Log separator
-        // {
-        //   type: 'separator',
-        // },
-        // Hidden: Debug Log
-        // {
-        //   label: i18n('icu:debugLog'),
-        //   click: showDebugLog,
-        // },
-        // Hidden: Developer Tools
-        // ...(devTools
-        //   ? [
-        //       {
-        //         type: 'separator' as const,
-        //       },
-        //       {
-        //         role: 'toggleDevTools' as const,
-        //         label: i18n('icu:viewMenuToggleDevTools'),
-        //       },
-        //     ]
-        //   : []),
-        // ...(devTools && platform !== 'linux'
-        //   ? [
-        //       {
-        //         label: i18n('icu:forceUpdate'),
-        //         click: forceUpdate,
-        //       },
-        //     ]
-        //   : []),
       ],
     },
     {
@@ -183,15 +140,6 @@ export const createTemplate = (
           accelerator: 'CmdOrCtrl+/',
           click: showKeyboardShortcuts,
         },
-        // Hidden: Join The Beta
-        // ...(isProduction
-        //   ? [
-        //       {
-        //         label: i18n('icu:joinTheBeta'),
-        //         click: openJoinTheBeta,
-        //       },
-        //     ]
-        //   : []),
         {
           type: 'separator',
         },

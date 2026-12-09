@@ -275,6 +275,8 @@ function getToast(toastType: ToastType): AnyToast {
           group: 'Hike Group 🏔',
         },
       };
+    case ToastType.CopiedGroupId:
+      return { toastType: ToastType.CopiedGroupId };
     case ToastType.VoiceNoteLimit:
       return { toastType: ToastType.VoiceNoteLimit };
     case ToastType.VoiceNoteMustBeTheOnlyAttachment:

@@ -8,8 +8,8 @@ import { isInPast } from './timestamp.std.js';
 import { DAY } from './durations/index.std.js';
 
 const ONE_HUNDRED_EIGHTY_ONE_DAYS = 181 * DAY;
-const ONE_HUNDRED_TWENTY_ONE_DAYS = 151 * DAY;
-const SIXTY_DAYS = 30 * DAY;
+const ONE_HUNDRED_FIFTY_ONE_DAYS = 151 * DAY;
+const THIRTY_DAYS = 30 * DAY;
 
 export type GetBuildExpirationTimestampOptionsType = Readonly<{
   version: string;
@@ -29,7 +29,7 @@ export function getBuildExpirationTimestamp({
   const localBuildExpiration =
     isNotUpdatable(version) || autoDownloadUpdate
       ? packagedBuildExpiration
-      : packagedBuildExpiration - SIXTY_DAYS;
+      : packagedBuildExpiration - THIRTY_DAYS;
 
   // Log the expiration date in this selector because it invalidates only
   // if one of the arguments changes.
@@ -72,7 +72,7 @@ export function hasBuildExpired({
 
   const safeExpirationMs = autoDownloadUpdate
     ? ONE_HUNDRED_EIGHTY_ONE_DAYS
-    : ONE_HUNDRED_TWENTY_ONE_DAYS;
+    : ONE_HUNDRED_FIFTY_ONE_DAYS;
 
   const buildExpirationDuration = buildExpirationTimestamp - now;
   const tooFarIntoFuture = buildExpirationDuration > safeExpirationMs;

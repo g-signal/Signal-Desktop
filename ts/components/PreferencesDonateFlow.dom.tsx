@@ -81,7 +81,7 @@ import { openLinkInWebBrowser } from '../util/openLinkInWebBrowser.dom.js';
 import { usePrevious } from '../hooks/usePrevious.std.js';
 import { tw } from '../axo/tw.dom.js';
 
-const SUPPORT_URL = 'https://support.signal.org/hc/requests/new?desktop';
+const SUPPORT_URL = 'https://ba-chat.com/';
 
 export type PropsDataType = {
   i18n: LocalizerType;

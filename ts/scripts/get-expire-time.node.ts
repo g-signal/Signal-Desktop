@@ -21,18 +21,17 @@ const buildCreation = unixTimestamp * 1000;
 const validDuration = isNotUpdatable(version) ? DAY * 30 : DAY * 180;
 const buildExpiration = buildCreation + validDuration;
 
-const localProductionPath = join(
+const buildEnvironment =
+  process.env.SIGNAL_ENV === 'staging' ? 'staging' : 'production';
+const localConfigPath = join(
   __dirname,
-  '../../config/local-production.json'
+  `../../config/local-${buildEnvironment}.json`
 );
 
-const localProductionConfig = {
+const localConfig = {
   buildCreation,
   buildExpiration,
   ...(isNotUpdatable(version) ? { updatesEnabled: false } : {}),
 };
 
-writeFileSync(
-  localProductionPath,
-  `${JSON.stringify(localProductionConfig)}\n`
-);
+writeFileSync(localConfigPath, `${JSON.stringify(localConfig)}\n`);

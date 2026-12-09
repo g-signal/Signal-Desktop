@@ -69,11 +69,6 @@ const getExpectedViewMenu = (): MenuItemConstructorOptions => ({
     { accelerator: 'CmdOrCtrl+-', label: 'Zoom Out', click: zoomOut },
     { type: 'separator' },
     { label: 'Toggle Full Screen', role: 'togglefullscreen' },
-    { type: 'separator' },
-    { label: 'Debug Log', click: showDebugLog },
-    { type: 'separator' },
-    { label: 'Toggle Developer Tools', role: 'toggleDevTools' },
-    { label: 'Force Update', click: forceUpdate },
   ],
 });
 
@@ -88,16 +83,10 @@ const getExpectedHelpMenu = (
       accelerator: 'CmdOrCtrl+/',
       click: showKeyboardShortcuts,
     },
-    { type: 'separator' },
-    { label: 'Contact Us', click: openContactUs },
-    { label: 'Go to Release Notes', click: openReleaseNotes },
-    { label: 'Go to Forums', click: openForums },
-    { label: 'Go to Support Page', click: openSupportPage },
-    { label: 'Join the Beta', click: openJoinTheBeta },
     ...(includeAbout
       ? ([
           { type: 'separator' },
-          { label: 'About Signal Desktop', click: showAbout },
+          { label: 'About B&A Desktop', click: showAbout },
         ] as MenuListType)
       : []),
   ],
@@ -105,9 +94,9 @@ const getExpectedHelpMenu = (
 
 const EXPECTED_MACOS: MenuListType = [
   {
-    label: 'Signal Desktop',
+    label: 'B&A Desktop',
     submenu: [
-      { label: 'About Signal Desktop', click: showAbout },
+      { label: 'About B&A Desktop', click: showAbout },
       { type: 'separator' },
       {
         label: 'Preferences…',
@@ -121,13 +110,12 @@ const EXPECTED_MACOS: MenuListType = [
       { label: 'Hide Others', role: 'hideOthers' },
       { label: 'Show All', role: 'unhide' },
       { type: 'separator' },
-      { label: 'Quit Signal', role: 'quit' },
+      { label: 'Quit B&A', role: 'quit' },
     ],
   },
   {
     label: '&File',
     submenu: [
-      { label: 'Create/upload sticker pack', click: openArtCreator },
       { type: 'separator' },
       { accelerator: 'CmdOrCtrl+W', label: 'Close Window', role: 'close' },
     ],
@@ -152,14 +140,13 @@ const EXPECTED_WINDOWS: MenuListType = [
   {
     label: '&File',
     submenu: [
-      { label: 'Create/upload sticker pack', click: openArtCreator },
       {
         label: 'Preferences…',
         accelerator: 'CommandOrControl+,',
         click: showSettings,
       },
       { type: 'separator' },
-      { label: 'Quit Signal', role: 'quit' },
+      { label: 'Quit B&A', role: 'quit' },
     ],
   },
   getExpectedEditMenu(false),
@@ -171,18 +158,6 @@ const EXPECTED_WINDOWS: MenuListType = [
   },
   getExpectedHelpMenu(true),
 ];
-
-const EXPECTED_LINUX: MenuListType = EXPECTED_WINDOWS.map(menuItem => {
-  if (menuItem.label === '&View' && Array.isArray(menuItem.submenu)) {
-    return {
-      ...menuItem,
-      submenu: menuItem.submenu.filter(
-        submenuItem => submenuItem.label !== 'Force Update'
-      ),
-    };
-  }
-  return menuItem;
-});
 
 const PLATFORMS = [
   {
@@ -198,7 +173,7 @@ const PLATFORMS = [
   {
     label: 'Linux',
     platform: 'linux',
-    expectedDefault: EXPECTED_LINUX,
+    expectedDefault: EXPECTED_WINDOWS,
   },
 ];
 

@@ -34,7 +34,6 @@ import { z } from 'zod';
 
 import {
   version as packageVersion,
-  productName,
   appName,
 } from '../ts/util/packageJson.node.js';
 import * as GlobalErrors from './global_errors.main.js';
@@ -2623,7 +2622,7 @@ app.on('activate', () => {
   // On OS X it's common to re-create a window in the app when the
   // dock icon is clicked and there are no other windows open.
   if (mainWindow) {
-    mainWindow.show();
+    showWindow();
   } else {
     drop(createWindow());
   }
@@ -3006,13 +3005,10 @@ function maybeGetIncomingSignalRoute(argv: Array<string>) {
 }
 
 function handleSignalRoute(route: ParsedSignalRoute) {
-  log.info('[DeepLink] handleSignalRoute called:', {
-    key: route.key,
-    args: route.args
-  });
-
   if (mainWindow == null || !mainWindow.webContents) {
-    log.error('[DeepLink] handleSignalRoute: mainWindow is null or missing webContents');
+    log.error(
+      '[DeepLink] handleSignalRoute: mainWindow is null or missing webContents'
+    );
     return;
   }
 
@@ -3025,11 +3021,6 @@ function handleSignalRoute(route: ParsedSignalRoute) {
   }
 
   if (route.key === 'artAddStickers') {
-    log.info('[DeepLink] Handling artAddStickers:', {
-      packId: route.args.packId,
-      packKey: route.args.packKey.substring(0, 20) + '...'
-    });
-
     mainWindow.webContents.send('show-sticker-pack', {
       packId: route.args.packId,
       packKey: Buffer.from(route.args.packKey, 'hex').toString('base64'),

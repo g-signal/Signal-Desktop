@@ -1,6 +1,7 @@
 // Copyright 2023 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 import { assert } from 'chai';
+import { callLinkRootKeyToUrl } from '../../util/callLinkRootKeyToUrl.std.js';
 import type { ParsedSignalRoute } from '../../util/signalRoutes.std.js';
 import {
   isSignalRoute,
@@ -49,16 +50,16 @@ describe('signalRoutes', () => {
     // Charles Entertainment Cheese, what are you doing here?
     check('https://www.chuckecheese.com/#p/+1234567890', null);
     // Non-route signal urls
-    check('https://signal.me', null);
-    check('sgnl://signal.me/#p', null);
-    check('sgnl://signal.me/#p/', null);
-    check('sgnl://signal.me/p/+1234567890', null);
-    check('https://signal.me/?p/+1234567890', null);
+    check('https://me.baxs.com', null);
+    check('baxs://me.baxs.com/#p', null);
+    check('baxs://me.baxs.com/#p/', null);
+    check('baxs://me.baxs.com/p/+1234567890', null);
+    check('https://me.baxs.com/?p/+1234567890', null);
   });
 
   it('normalize', () => {
     const check = createCheck({ isRoute: false, hasAppUrl: true });
-    check('http://username:password@signal.me:8888/#p/+1234567890', null);
+    check('http://username:password@me.baxs.com:8888/#p/+1234567890', null);
   });
 
   it('contactByPhoneNumber', () => {
@@ -67,10 +68,10 @@ describe('signalRoutes', () => {
       args: { phoneNumber: '+1234567890' },
     };
     const check = createCheck();
-    check('https://signal.me/#p/+1234567890', result);
-    check('https://signal.me#p/+1234567890', result);
-    check('sgnl://signal.me/#p/+1234567890', result);
-    check('sgnl://signal.me#p/+1234567890', result);
+    check('https://me.baxs.com/#p/+1234567890', result);
+    check('https://me.baxs.com#p/+1234567890', result);
+    check('baxs://me.baxs.com/#p/+1234567890', result);
+    check('baxs://me.baxs.com#p/+1234567890', result);
   });
 
   it('contactByEncryptedUsername', () => {
@@ -79,10 +80,10 @@ describe('signalRoutes', () => {
       args: { encryptedUsername: foo },
     };
     const check = createCheck();
-    check(`https://signal.me/#eu/${foo}`, result);
-    check(`https://signal.me#eu/${foo}`, result);
-    check(`sgnl://signal.me/#eu/${foo}`, result);
-    check(`sgnl://signal.me#eu/${foo}`, result);
+    check(`https://me.baxs.com/#eu/${foo}`, result);
+    check(`https://me.baxs.com#eu/${foo}`, result);
+    check(`baxs://me.baxs.com/#eu/${foo}`, result);
+    check(`baxs://me.baxs.com#eu/${foo}`, result);
   });
 
   it('groupInvites', () => {
@@ -91,12 +92,12 @@ describe('signalRoutes', () => {
       args: { inviteCode: fooNoSlash },
     };
     const check = createCheck();
-    check(`https://signal.group/#${fooNoSlash}`, result);
-    check(`https://signal.group#${fooNoSlash}`, result);
-    check(`sgnl://signal.group/#${fooNoSlash}`, result);
-    check(`sgnl://signal.group#${fooNoSlash}`, result);
-    check(`sgnl://joingroup/#${fooNoSlash}`, result);
-    check(`sgnl://joingroup#${fooNoSlash}`, result);
+    check(`https://group.baxs.com/#${fooNoSlash}`, result);
+    check(`https://group.baxs.com#${fooNoSlash}`, result);
+    check(`baxs://group.baxs.com/#${fooNoSlash}`, result);
+    check(`baxs://group.baxs.com#${fooNoSlash}`, result);
+    check(`baxs://joingroup/#${fooNoSlash}`, result);
+    check(`baxs://joingroup#${fooNoSlash}`, result);
   });
 
   it('linkDevice without capabilities', () => {
@@ -105,8 +106,8 @@ describe('signalRoutes', () => {
       args: { uuid: foo, pubKey: foo, capabilities: [] },
     };
     const check = createCheck({ hasWebUrl: false });
-    check(`sgnl://linkdevice/?uuid=${foo}&pub_key=${foo}`, result);
-    check(`sgnl://linkdevice?uuid=${foo}&pub_key=${foo}`, result);
+    check(`baxs://linkdevice/?uuid=${foo}&pub_key=${foo}`, result);
+    check(`baxs://linkdevice?uuid=${foo}&pub_key=${foo}`, result);
   });
 
   it('linkDevice with one capability', () => {
@@ -116,7 +117,7 @@ describe('signalRoutes', () => {
     };
     const check = createCheck({ hasWebUrl: false });
     check(
-      `sgnl://linkdevice/?uuid=${foo}&pub_key=${foo}&capabilities=backup`,
+      `baxs://linkdevice/?uuid=${foo}&pub_key=${foo}&capabilities=backup`,
       result
     );
   });
@@ -128,7 +129,7 @@ describe('signalRoutes', () => {
     };
     const check = createCheck({ hasWebUrl: false });
     check(
-      `sgnl://linkdevice/?uuid=${foo}&pub_key=${foo}&capabilities=a%2Cb`,
+      `baxs://linkdevice/?uuid=${foo}&pub_key=${foo}&capabilities=a%2Cb`,
       result
     );
   });
@@ -141,7 +142,7 @@ describe('signalRoutes', () => {
       args: { captchaId },
     };
     const check = createCheck({ hasWebUrl: false });
-    check(`signalcaptcha://${captchaId}`, result);
+    check(`baxscaptcha://${captchaId}`, result);
   });
 
   it('captcha with a trailing slash', () => {
@@ -152,7 +153,7 @@ describe('signalRoutes', () => {
       args: { captchaId },
     };
     const check = createCheck({ hasWebUrl: false });
-    check(`signalcaptcha://${captchaId}/`, result);
+    check(`baxscaptcha://${captchaId}/`, result);
   });
 
   it('linkCall', () => {
@@ -161,10 +162,21 @@ describe('signalRoutes', () => {
       args: { key: foo, epoch: null },
     };
     const check = createCheck();
-    check(`https://signal.link/call/#key=${foo}`, result);
-    check(`https://signal.link/call#key=${foo}`, result);
-    check(`sgnl://signal.link/call/#key=${foo}`, result);
-    check(`sgnl://signal.link/call#key=${foo}`, result);
+    check(`https://link.baxs.com/call/#key=${foo}`, result);
+    check(`https://link.baxs.com/call#key=${foo}`, result);
+    check(`baxs://link.baxs.com/call/#key=${foo}`, result);
+    check(`baxs://link.baxs.com/call#key=${foo}`, result);
+  });
+
+  it('generates a BA link when copying from an active call', () => {
+    const rootKey = 'hzcn-pcff-ctsc-bdbf-stcr-tzpc-bhqx-kghh';
+    const url = callLinkRootKeyToUrl(rootKey);
+    assert.strictEqual(url, `https://link.baxs.com/call/#key=${rootKey}`);
+    assert.deepEqual(parseSignalRoute(url ?? ''), {
+      key: 'linkCall',
+      args: { key: rootKey, epoch: null },
+    });
+    assert.isUndefined(callLinkRootKeyToUrl(''));
   });
 
   it('linkCallWithEpoch', () => {
@@ -173,10 +185,10 @@ describe('signalRoutes', () => {
       args: { key: foo, epoch: bar },
     };
     const check = createCheck();
-    check(`https://signal.link/call/#key=${foo}&epoch=${bar}`, result);
-    check(`https://signal.link/call#key=${foo}&epoch=${bar}`, result);
-    check(`sgnl://signal.link/call/#key=${foo}&epoch=${bar}`, result);
-    check(`sgnl://signal.link/call#key=${foo}&epoch=${bar}`, result);
+    check(`https://link.baxs.com/call/#key=${foo}&epoch=${bar}`, result);
+    check(`https://link.baxs.com/call#key=${foo}&epoch=${bar}`, result);
+    check(`baxs://link.baxs.com/call/#key=${foo}&epoch=${bar}`, result);
+    check(`baxs://link.baxs.com/call#key=${foo}&epoch=${bar}`, result);
   });
 
   it('artAddStickers', () => {
@@ -186,15 +198,19 @@ describe('signalRoutes', () => {
     };
     const check = createCheck();
     check(
-      `https://signal.art/addstickers/#pack_id=${foo}&pack_key=${foo}`,
+      `https://sticker.baxs.com/addstickers/#pack_id=${foo}&pack_key=${foo}`,
       result
     );
     check(
-      `https://signal.art/addstickers#pack_id=${foo}&pack_key=${foo}`,
+      `https://sticker.baxs.com/addstickers#pack_id=${foo}&pack_key=${foo}`,
       result
     );
-    check(`sgnl://addstickers/?pack_id=${foo}&pack_key=${foo}`, result);
-    check(`sgnl://addstickers?pack_id=${foo}&pack_key=${foo}`, result);
+    check(
+      `baxs://sticker.baxs.com/addstickers/#pack_id=${foo}&pack_key=${foo}`,
+      result
+    );
+    check(`baxs://addstickers/?pack_id=${foo}&pack_key=${foo}`, result);
+    check(`baxs://addstickers?pack_id=${foo}&pack_key=${foo}`, result);
   });
 
   it('showConversation', () => {
@@ -204,8 +220,8 @@ describe('signalRoutes', () => {
       key: 'showConversation',
       args: { token: foo },
     };
-    check(`sgnl://show-conversation/?${args1}`, result1);
-    check(`sgnl://show-conversation?${args1}`, result1);
+    check(`baxs://show-conversation/?${args1}`, result1);
+    check(`baxs://show-conversation?${args1}`, result1);
   });
 
   it('startCallLobby', () => {
@@ -214,8 +230,8 @@ describe('signalRoutes', () => {
       args: { token: foo },
     };
     const check = createCheck({ isRoute: true, hasWebUrl: false });
-    check(`sgnl://start-call-lobby/?token=${foo}`, result);
-    check(`sgnl://start-call-lobby?token=${foo}`, result);
+    check(`baxs://start-call-lobby/?token=${foo}`, result);
+    check(`baxs://start-call-lobby?token=${foo}`, result);
   });
 
   it('showWindow', () => {
@@ -224,8 +240,42 @@ describe('signalRoutes', () => {
       args: {},
     };
     const check = createCheck({ isRoute: true, hasWebUrl: false });
-    check('sgnl://show-window/', result);
-    check('sgnl://show-window', result);
+    check('baxs://show-window/', result);
+    check('baxs://show-window', result);
+  });
+
+  it('parses PayPal callbacks', () => {
+    const check = createCheck({ hasAppUrl: false });
+    check(
+      'baxs://paypal?action=approve&returnToken=abc&token=payment&PayerID=payer',
+      {
+        key: 'donationPaypalApproved',
+        args: { returnToken: 'abc', paymentToken: 'payment', payerId: 'payer' },
+      }
+    );
+    check('baxs://paypal?action=cancel&returnToken=abc', {
+      key: 'donationPaypalCanceled',
+      args: { returnToken: 'abc' },
+    });
+    check(
+      'baxs://paypal?returnToken=abc&action=approve&token=payment&PayerID=payer',
+      {
+        key: 'donationPaypalApproved',
+        args: { returnToken: 'abc', paymentToken: 'payment', payerId: 'payer' },
+      }
+    );
+  });
+
+  it('rejects Signal protocol links and invalid PayPal callbacks', () => {
+    const check = createCheck({
+      hasAppUrl: false,
+      hasWebUrl: false,
+      isRoute: false,
+    });
+    check('sgnl://show-window', null);
+    check('sgnl://paypal?action=approve&returnToken=abc', null);
+    check('baxs://paypal?action=approved&returnToken=abc', null);
+    check('baxs://paypal?action=cancel', null);
   });
 
   it('cancelPresenting', () => {
@@ -234,7 +284,7 @@ describe('signalRoutes', () => {
       args: {},
     };
     const check = createCheck({ isRoute: true, hasWebUrl: false });
-    check('sgnl://cancel-presenting/', result);
-    check('sgnl://cancel-presenting', result);
+    check('baxs://cancel-presenting/', result);
+    check('baxs://cancel-presenting', result);
   });
 });

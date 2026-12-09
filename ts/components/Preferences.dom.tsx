@@ -102,6 +102,7 @@ import type { ExternalProps as SmartNotificationProfilesProps } from '../state/s
 import type { LocalBackupExportMetadata } from '../types/LocalExport.std.js';
 import type { VisibleRemoteMegaphoneType } from '../types/Megaphone.std.js';
 import { GextTagList } from './GextTagList.js';
+import { isDonationsPage } from './PreferencesDonations.dom.js';
 
 const { isNumber, noop, partition } = lodash;
 
@@ -588,8 +589,7 @@ export function Preferences({
     setLanguageDialog(null);
     setSelectedLanguageLocale(localeOverride);
   }
-  const shouldShowBackupsPage =
-    backupFeatureEnabled || backupLocalBackupsEnabled;
+  const shouldShowBackupsPage = false;
 
   if (
     settingsLocation.page === SettingsPage.Backups &&

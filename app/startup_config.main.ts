@@ -3,8 +3,8 @@
 
 import { app } from 'electron';
 
-import { name } from '../ts/util/packageJson.node.js';
 import { createLogger } from '../ts/logging/log.std.js';
+import { appName } from '../ts/util/packageJson.node.js';
 import * as GlobalErrors from './global_errors.main.js';
 
 const log = createLogger('startup_config');
@@ -15,8 +15,7 @@ GlobalErrors.addHandler();
 // set such that only we have read access to our files
 process.umask(0o077);
 
-// export const AUMID = `org.whispersystems.${name}`;
-export const AUMID = `B&A`;
+export const AUMID = appName;
 log.info('Set Windows Application User Model ID (AUMID)', {
   AUMID,
 });
