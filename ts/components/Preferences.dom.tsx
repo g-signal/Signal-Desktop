@@ -100,7 +100,6 @@ import type { SmartPreferencesChatFoldersPageProps } from '../state/smart/Prefer
 import { AxoButton } from '../axo/AxoButton.dom.js';
 import type { ExternalProps as SmartNotificationProfilesProps } from '../state/smart/PreferencesNotificationProfiles.preload.js';
 import type { LocalBackupExportMetadata } from '../types/LocalExport.std.js';
-import { isDonationsPage } from './PreferencesDonations.dom.js';
 import type { VisibleRemoteMegaphoneType } from '../types/Megaphone.std.js';
 import { GextTagList } from './GextTagList.js';
 
@@ -2557,21 +2556,6 @@ export function Preferences({
                   {i18n('icu:Preferences__button--backups')}
                 </button>
               ) : null}
-              <button
-                type="button"
-                className={classNames({
-                  Preferences__button: true,
-                  'Preferences__button--donations': true,
-                  'Preferences__button--selected': isDonationsPage(
-                    settingsLocation.page
-                  ),
-                })}
-                onClick={() =>
-                  setSettingsLocation({ page: SettingsPage.Donations })
-                }
-              >
-                {i18n('icu:Preferences__button--donate')}
-              </button>
               {isInternalUser ? (
                 <button
                   type="button"
