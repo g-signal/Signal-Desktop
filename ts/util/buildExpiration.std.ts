@@ -8,8 +8,8 @@ import { isInPast } from './timestamp.std.js';
 import { DAY } from './durations/index.std.js';
 
 const ONE_HUNDRED_EIGHTY_ONE_DAYS = 181 * DAY;
-const ONE_HUNDRED_TWENTY_ONE_DAYS = 121 * DAY;
-const SIXTY_DAYS = 60 * DAY;
+const ONE_HUNDRED_TWENTY_ONE_DAYS = 151 * DAY;
+const SIXTY_DAYS = 30 * DAY;
 
 export type GetBuildExpirationTimestampOptionsType = Readonly<{
   version: string;
