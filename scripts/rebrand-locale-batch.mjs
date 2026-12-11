@@ -10,12 +10,12 @@
 //   - Per-locale: entries scanned, entries changed, hits per rule.
 //   - Totals across all processed locales.
 //   - A list of skipped locales.
-//   - A residual-Signal scan (counts of `Signal`/`signal` left inside any
-//     `messageformat` after replacement; should be 0 everywhere).
+//   - A count of remaining matches for the replacement rules.
 
-import { readFileSync, readdirSync, writeFileSync, statSync } from 'node:fs';
+import { readdirSync, writeFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { argv, exit } from 'node:process';
+import { rebrand, RULE_LABELS } from './rebrand-locale.mjs';
 
 const args = argv.slice(2);
 const dry = args.includes('--dry');
@@ -24,15 +24,6 @@ const reportPath =
 
 const SKIP = new Set(['zh-CN']);
 const LOCALES_DIR = '_locales';
-
-// Same rules as scripts/rebrand-locale.mjs. Kept in sync by hand for now.
-const REPLACEMENTS = [
-  [/support@signal\.org/g, 'support@baxs.com'],
-  [/signal\.org\/download/g, 'ba-chat.com/download'],
-  [/Signal Technology Foundation/g, 'B&A Technology Foundation'],
-  [/Signal/g, 'B&A'],
-  [/signal/g, 'B&A'],
-];
 
 function listLocales() {
   return readdirSync(LOCALES_DIR)
@@ -45,45 +36,6 @@ function listLocales() {
       }
     })
     .sort();
-}
-
-function rebrand(target) {
-  const raw = readFileSync(target, 'utf8');
-  const eol = raw.includes('\r\n') ? '\r\n' : '\n';
-  const data = JSON.parse(raw);
-
-  let entries = 0;
-  let touched = 0;
-  const perRule = REPLACEMENTS.map(() => 0);
-
-  for (const [, entry] of Object.entries(data)) {
-    if (!entry || typeof entry.messageformat !== 'string') continue;
-    entries += 1;
-    const before = entry.messageformat;
-    let after = before;
-    REPLACEMENTS.forEach(([re, to], i) => {
-      const m = after.match(re);
-      if (m) perRule[i] += m.length;
-      after = after.replace(re, to);
-    });
-    if (after !== before) {
-      touched += 1;
-      entry.messageformat = after;
-    }
-  }
-
-  // Residual scan: any Signal/signal left in any messageformat?
-  let residual = 0;
-  for (const [, entry] of Object.entries(data)) {
-    if (!entry || typeof entry.messageformat !== 'string') continue;
-    const m = entry.messageformat.match(/[Ss]ignal/g);
-    if (m) residual += m.length;
-  }
-
-  const out = JSON.stringify(data, null, 2).replace(/\n/g, eol) + eol;
-  if (!dry) writeFileSync(target, out);
-
-  return { entries, touched, perRule, residual };
 }
 
 const all = listLocales();
@@ -102,7 +54,7 @@ for (const locale of all) {
     skipped.push(`${locale} (no messages.json)`);
     continue;
   }
-  const stats = rebrand(file);
+  const stats = rebrand(file, { dry });
   processed.push({ locale, file, ...stats });
   console.log(
     `${locale.padEnd(8)}  entries=${String(stats.entries).padStart(4)}  ` +
@@ -122,39 +74,44 @@ const totals = processed.reduce(
     });
     return acc;
   },
-  { entries: 0, touched: 0, residual: 0, perRule: REPLACEMENTS.map(() => 0) }
+  { entries: 0, touched: 0, residual: 0, perRule: RULE_LABELS.map(() => 0) }
 );
-
-const ruleLabels = REPLACEMENTS.map(([re, to]) => `\`${re.source}\` → \`${to}\``);
 
 const lines = [];
 lines.push(`# Rebrand report — Signal → B&A`);
 lines.push('');
 lines.push(`Generated: ${new Date().toISOString()}`);
 lines.push(`Mode: ${dry ? '**dry run** (no files written)' : 'applied'}`);
-lines.push(`Skipped locales: ${skipped.length ? skipped.join(', ') : '(none)'}`);
+lines.push(
+  `Skipped locales: ${skipped.length ? skipped.join(', ') : '(none)'}`
+);
 lines.push('');
 lines.push('## Replacement rules');
 lines.push('');
-ruleLabels.forEach((l, i) => lines.push(`${i + 1}. ${l}`));
+RULE_LABELS.forEach((l, i) => lines.push(`${i + 1}. ${l}`));
 lines.push('');
-lines.push('Rules are applied in order, per `messageformat` string. Keys are never modified.');
+lines.push(
+  'Rules are applied in order, per `messageformat` string. Keys are never modified.'
+);
 lines.push('');
 lines.push('## Totals');
 lines.push('');
 lines.push(`- Locales processed: **${processed.length}**`);
 lines.push(`- Total entries scanned: **${totals.entries}**`);
 lines.push(`- Total entries changed: **${totals.touched}**`);
-lines.push(`- Residual \`Signal\`/\`signal\` in any messageformat: **${totals.residual}** (expected 0)`);
+lines.push(
+  `- Remaining matches for the replacement rules: **${totals.residual}**`
+);
 lines.push('');
 lines.push('| Rule | Hits |');
 lines.push('|---|---:|');
-ruleLabels.forEach((l, i) => lines.push(`| ${l} | ${totals.perRule[i]} |`));
+RULE_LABELS.forEach((l, i) => lines.push(`| ${l} | ${totals.perRule[i]} |`));
 lines.push('');
 lines.push('## Per-locale stats');
 lines.push('');
-lines.push('| Locale | Entries | Changed | r1 | r2 | r3 | r4 | r5 | Residual |');
-lines.push('|---|---:|---:|---:|---:|---:|---:|---:|---:|');
+const ruleColumns = RULE_LABELS.map((_, index) => `r${index + 1}`).join(' | ');
+lines.push(`| Locale | Entries | Changed | ${ruleColumns} | Residual |`);
+lines.push(`|---|---:|---:|${'---:|'.repeat(RULE_LABELS.length)}---:|`);
 for (const p of processed) {
   lines.push(
     `| ${p.locale} | ${p.entries} | ${p.touched} | ` +
@@ -162,8 +119,9 @@ for (const p of processed) {
   );
 }
 lines.push('');
-lines.push('Rule legend: r1 = `support@signal.org`, r2 = `signal.org/download`, ' +
-  'r3 = `Signal Technology Foundation`, r4 = `Signal`, r5 = `signal`.');
+lines.push(
+  `Rule legend: ${RULE_LABELS.map((label, index) => `r${index + 1} = \`${label}\``).join(', ')}.`
+);
 lines.push('');
 
 writeFileSync(reportPath, lines.join('\n'));
