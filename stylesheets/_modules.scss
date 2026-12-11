@@ -1101,6 +1101,20 @@ $message-padding-horizontal: 12px;
   margin-bottom: 3px;
 }
 
+.module-message__author--with-gext-tags {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+
+  > .module-contact-name {
+    width: auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
 .module-message__text {
   @include mixins.font-body-1;
 

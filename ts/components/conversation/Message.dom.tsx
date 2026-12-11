@@ -1157,13 +1157,15 @@ export class Message extends React.PureComponent<Props, State> {
 
     const stickerSuffix = isSticker ? '_with_sticker' : '';
     const moduleName = `module-message__author${stickerSuffix}`;
+    const hasGextTags =
+      !author.isMe && authorGextTags != null && authorGextTags.length > 0;
 
     return (
       <div
-        className={classNames(
-          moduleName,
-          quote ? 'module-message__author--with-quote' : undefined
-        )}
+        className={classNames(moduleName, {
+          'module-message__author--with-quote': Boolean(quote),
+          'module-message__author--with-gext-tags': hasGextTags,
+        })}
       >
         <ContactName
           contactNameColor={contactNameColor}
@@ -1171,7 +1173,7 @@ export class Message extends React.PureComponent<Props, State> {
           title={author.isMe ? i18n('icu:you') : author.title}
           module={moduleName}
         />
-        {!author.isMe && authorGextTags && authorGextTags.length > 0 && (
+        {hasGextTags && (
           <span
             style={{
               display: 'inline-flex',
